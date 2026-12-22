@@ -404,12 +404,6 @@ h2, h3 {
   font-family: 'Playfair Display', serif;
   font-weight: 600;
 }
-h1 {
-  font-family: 'Playfair Display', serif;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  word-spacing: 12px;
-}
 .scintilla {
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   font-size: 0.75em;
