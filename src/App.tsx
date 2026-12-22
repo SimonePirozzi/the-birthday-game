@@ -217,6 +217,17 @@ export default function App() {
       <h2>Ciao, {participant.nome}!</h2>
 
       <div className="score">⭐ I tuoi punti: {points}</div>
+        <button
+          className="esci"
+          onClick={() => {
+            localStorage.removeItem('partecipante');
+            setParticipant(null);
+            setPoints(0);
+            setCompleted([]);
+          }}
+        >
+          Esci
+        </button>
 
       <h2>Le tue sfide</h2>
 
