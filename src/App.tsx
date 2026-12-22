@@ -57,7 +57,8 @@ export default function App() {
             return tot + (sfida ? sfida.points : 0);
           }, 0)
         );
-
+      })
+    
     const canale = supabase
       .channel('sfide-live')
       .on(
