@@ -43,6 +43,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!participant) return;
+    console.log('PROVA', participant);
     console.log('effect punti, partecipante:', participant);
         supabase
       .from('completions')
