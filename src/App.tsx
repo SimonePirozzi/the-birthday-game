@@ -29,11 +29,14 @@ const CHALLENGES = [
 export default function App() {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const [participant, setParticipant] = useState<{
-    id: string;
-    name: string;
-    party_id: string;
-  } | null>(null);
+  const [participant, setParticipant] = useState(() => {
+  try {
+    const salvato = localStorage.getItem('partecipante');
+    return salvato ? JSON.parse(salvato) : null;
+  } catch {
+    return null;
+  }
+});
   const [completed, setCompleted] = useState<number[]>([]);
   const [points, setPoints] = useState(0);
   const [album, setAlbum] = useState<string[]>([]);
@@ -89,8 +92,11 @@ export default function App() {
     alert(error.message);
   } else {
     setParticipant(guest);
+    localStorage.setItem('partecipante', JSON.stringify(guest));
     await loadProgress(guest.id);
+    setLoading(false);
   }
+
   
   setLoading(false);
   
