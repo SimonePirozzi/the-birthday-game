@@ -43,22 +43,23 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!participant) return;
-        supabase
-      .from('completions')
-      .select()
-      .eq('guest_id', String(participant.id))
-      .then(({ data }) => {
-        if (!data) return;
-        const fatti = data.map((r) => Number(r.challenge_id));
-        setCompleted(fatti);
-        setPoints(
-          data.reduce((tot, r) => {
-            const sfida = CHALLENGES.find((c) => c.id === Number(r.challenge_id));
-            return tot + (sfida ? sfida.points : 0);
-          }, 0)
-        );
-      })
-    
+
+  supabase
+    .from('completions')
+    .select()
+    .eq('guest_id', String(participant.id))
+    .then(({ data }) => {
+      if (!data) return;
+      const fatti = data.map((r) => Number(r.challenge_id));
+      setCompleted(fatti);
+      setPoints(
+        data.reduce((tot, r) => {
+          const sfida = CHALLENGES.find((c) => c.id === Number(r.challenge_id));
+          return tot + (sfida ? sfida.points : 0);
+        }, 0)
+      );
+    });
+
     const canale = supabase
       .channel('sfide-live')
       .on(
@@ -231,17 +232,6 @@ export default function App() {
       <h2>Ciao, {participant.nome}!</h2>
 
       <div className="score">⭐ I tuoi punti: {points}</div>
-        <button
-          className="esci"
-          onClick={() => {
-            localStorage.removeItem('partecipante');
-            setParticipant(null);
-            setPoints(0);
-            setCompleted([]);
-          }}
-        >
-          Esci
-        </button>
 
       <h2>Le tue sfide</h2>
 
