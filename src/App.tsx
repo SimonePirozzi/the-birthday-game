@@ -178,7 +178,7 @@ export default function App() {
   if (!participant) {
     return (
       <main className="container schermata-ingresso">
-        <h1>✨ The Birthday Game ✨</h1>
+                <h1><span className="scintilla">✨</span> The Birthday Game <span className="scintilla">✨</span></h1>
         <p className="sottotitolo">(Fanta diciottesimo)</p>
         <p>Livello 18 sbloccato, ora tocca a te!</p>
         <input
