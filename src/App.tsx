@@ -51,11 +51,11 @@ export default function App() {
       .eq('guest_id', String(participant.id))
       .then(({ data }) => {
         if (!data) return;
-        const fatti = data.map((r) => r.challenge_id);
+        const fatti = data.map((r) => Number(r.challenge_id));
         setCompleted(fatti);
         setPoints(
           data.reduce((tot, r) => {
-            const sfida = CHALLENGES.find((c) => c.id === r.challenge_id);
+            const sfida = CHALLENGES.find((c) => c.id === Number(r.challenge_id));
             return tot + (sfida ? sfida.points : 0);
           }, 0)
         );
