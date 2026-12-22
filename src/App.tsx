@@ -231,7 +231,7 @@ export default function App() {
                     accept="image/*,video/*"
                     id={`file-${challenge.id}`}
                   />
-                )}
+                              )}
 
                 <button
                   disabled={loading}
