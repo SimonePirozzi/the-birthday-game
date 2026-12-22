@@ -44,22 +44,6 @@ export default function App() {
   useEffect(() => {
     if (!participant) return;
 
-  supabase
-    .from('completions')
-    .select()
-    .eq('guest_id', String(participant.id))
-    .then(({ data }) => {
-      if (!data) return;
-      const fatti = data.map((r) => Number(r.challenge_id));
-      setCompleted(fatti);
-      setPoints(
-        data.reduce((tot, r) => {
-          const sfida = CHALLENGES.find((c) => c.id === Number(r.challenge_id));
-          return tot + (sfida ? sfida.points : 0);
-        }, 0)
-      );
-    });
-
     const canale = supabase
       .channel('sfide-live')
       .on(
