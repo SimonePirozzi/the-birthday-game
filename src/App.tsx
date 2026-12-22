@@ -91,12 +91,6 @@ export default function App() {
     console.error('Errore registrazione partecipante:', error);
     alert(error.message);
   } else {
-    setParticipant(guest);
-    localStorage.setItem('partecipante', JSON.stringify(guest));
-    await loadProgress(guest.id);
-    setLoading(false);
-  }
-
   
   setLoading(false);
   
