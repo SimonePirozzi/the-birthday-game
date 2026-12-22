@@ -48,7 +48,7 @@ export default function App() {
         supabase
       .from('completions')
       .select()
-      .eq('guest_id', participant.id)
+      .eq('guest_id', String(participant.id))
       .then(({ data }) => {
         if (!data) return;
         const fatti = data.map((r) => r.challenge_id);
