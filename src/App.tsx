@@ -110,7 +110,11 @@ export default function App() {
 
     if (data) {
       setCompleted(data.map((item) => item.challenge_id));
-      setPoints(data.reduce((sum, item) => sum + item.points, 0));
+            setPoints(data.reduce((sum, item) => {
+        const sfida = CHALLENGES.find((c) => c.id === Number(item.challenge_id));
+        return sum + (sfida ? sfida.points : 0);
+      }, 0));
+
     }
   }
 
@@ -178,8 +182,11 @@ export default function App() {
       alert('Complimenti! Hai guadagnato ' + challenge.points + ' punti!');
     }
 
+   
     setLoading(false);
   }
+
+  if (participant) loadProgress(String(participant.id));
 
   if (!participant) {
     return (
