@@ -43,8 +43,6 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!participant) return;
-    console.log('PROVA', participant);
-    console.log('effect punti, partecipante:', participant);
         supabase
       .from('completions')
       .select()
@@ -59,8 +57,6 @@ export default function App() {
             return tot + (sfida ? sfida.points : 0);
           }, 0)
         );
-      });
-        loadProgress(participant.id);
 
     const canale = supabase
       .channel('sfide-live')
