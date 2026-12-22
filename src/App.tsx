@@ -43,6 +43,22 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!participant) return;
+    console.log('effect punti, partecipante:', participant);
+        supabase
+      .from('completions')
+      .select()
+      .eq('guest_id', participant.id)
+      .then(({ data }) => {
+        if (!data) return;
+        const fatti = data.map((r) => r.challenge_id);
+        setCompleted(fatti);
+        setPoints(
+          data.reduce((tot, r) => {
+            const sfida = CHALLENGES.find((c) => c.id === r.challenge_id);
+            return tot + (sfida ? sfida.points : 0);
+          }, 0)
+        );
+      });
         loadProgress(participant.id);
 
     const canale = supabase
