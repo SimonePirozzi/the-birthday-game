@@ -43,6 +43,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!participant) return;
+        loadProgress(participant.id);
 
     const canale = supabase
       .channel('sfide-live')
