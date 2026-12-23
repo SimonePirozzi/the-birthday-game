@@ -4,7 +4,7 @@ import './App.css';
 
 const supabase = createClient(
   'https://dknimqunvpbksgkdomrh.supabase.co',
-  'sb_publishable_8ORN2ot7WvEdUZujSzJ5zg'
+  'sb_publishable_RSMRpYEl2rUfp3V4HnCQdQ_2SErS2pg...'
 );
 
 const SFIDE = [
