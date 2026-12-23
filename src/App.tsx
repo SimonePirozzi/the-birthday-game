@@ -52,7 +52,7 @@ export default function App() {
     setCompletate(data.map((r) => Number(r.challenge_id)));
     setPunti(
       data.reduce((tot, r) => {
-        const sfida = SFIDE.find((c) => c.id === Number(r.challenge_id));
+                const sfida = SFIDE.find((c) => String(c.id) === String(r.challenge_id));
         return tot + (sfida ? sfida.punti : 0);
       }, 0)
     );
