@@ -90,7 +90,7 @@ export default function App() {
     const { data: festa, error } = await supabase
       .from('parties')
       .select('*')
-      .eq('access_code', codice.trim())
+      .ilike('access_code', codice.trim())
       .limit(1)
       .maybeSingle();
 
