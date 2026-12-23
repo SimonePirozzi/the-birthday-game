@@ -41,7 +41,7 @@ export default function App() {
   const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  async function caricaPunti(id) {
+        .eq('guest_id', Number(id))
     const { data, error } = await supabase
       .from('completions')
       .select()
