@@ -40,8 +40,7 @@ export default function App() {
   const [completate, setCompletate] = useState([]);
   const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
-
-             .eq('guest_id', String(id))
+  .eq('guest_id', String(id))
     const { data, error } = await supabase
       .from('completions')
       .select()
