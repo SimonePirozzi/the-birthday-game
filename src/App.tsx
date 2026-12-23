@@ -4,45 +4,67 @@ import './App.css';
 
 const supabase = createClient(
   'https://dknimqunvpbksgkdomrh.supabase.co',
-  'sb_publishable_RSMRpYEl2rUfp3V4HnCQdQ_2SErS2pg'
+  'sb_publishable_8ORN2ot7WvEdUZujSzJ5zg'
 );
 
-const CHALLENGES = [
-  { id: 1, title: 'Fai un brindisi con la festeggiata', points: 15, requiresProof: false },
-  { id: 2, title: 'Foto di gruppo, compresa la festeggiata', points: 20, requiresProof: true },
-  { id: 3, title: 'Fai un selfie con un parente della festeggiata', points: 20, requiresProof: true },
-  { id: 4, title: "Richiama l'attenzione del tuo tavolo per fare un discorso alla festeggiata", points: 20, requiresProof: false },
-  { id: 5, title: 'Fai partire un trenino', points: 15, requiresProof: false },
-  { id: 6, title: 'Fai un selfie con la festeggiata, mentre fate la stessa smorfia', points: 10, requiresProof: true },
-  { id: 7, title: 'Scrivi una dedica alla festeggiata sul quaderno delle dediche', points: 15, requiresProof: false },
-  { id: 8, title: 'Fai partire un applauso per la festeggiata', points: 15, requiresProof: false },
-  { id: 9, title: 'Urla "Auguri Arianna!" al tavolo', points: 10, requiresProof: false },
-  { id: 10, title: 'Fai piangere di gioia la festeggiata', points: 20, requiresProof: false },
-  { id: 11, title: 'Fai una foto con le persone sedute al tuo tavolo', points: 10, requiresProof: true },
-  { id: 12, title: 'Fai un selfie con qualcuno che conosci poco o che hai appena conosciuto alla festa', points: 15, requiresProof: true },
-  { id: 13, title: 'Fai una foto con il tuo bicchiere, calice o bevanda della serata', points: 10, requiresProof: true },
-  { id: 14, title: 'Fai un discorso per la festeggiata', points: 20, requiresProof: false },
-  { id: 15, title: 'Fai una foto in cui si vede bene la torta prima che venga tagliata', points: 10, requiresProof: true },
+const SFIDE = [
+  { id: 1, titolo: 'Fai un brindisi con la festeggiata', punti: 15, richiedeProva: false },
+  { id: 2, titolo: 'Foto di gruppo, compresa la festeggiata', punti: 20, richiedeProva: true },
+  { id: 3, titolo: 'Fai un selfie con un parente della festeggiata', punti: 20, richiedeProva: true },
+  { id: 4, titolo: "Richiama l'attenzione del tuo tavolo per fare un discorso alla festeggiata", punti: 20, richiedeProva: false },
+  { id: 5, titolo: 'Fai partire un trenino', punti: 15, richiedeProva: false },
+  { id: 6, titolo: 'Fai un selfie con la festeggiata, mentre fate la stessa smorfia', punti: 10, richiedeProva: true },
+  { id: 7, titolo: 'Scrivi una dedica alla festeggiata sul quaderno delle dediche', punti: 15, richiedeProva: false },
+  { id: 8, titolo: 'Fai partire un applauso per la festeggiata', punti: 15, richiedeProva: false },
+  { id: 9, titolo: 'Urla "Auguri Arianna!" al tavolo', punti: 10, richiedeProva: false },
+  { id: 10, titolo: 'Fai piangere di gioia la festeggiata', punti: 20, richiedeProva: false },
+  { id: 11, titolo: 'Fai una foto con le persone sedute al tuo tavolo', punti: 10, richiedeProva: true },
+  { id: 12, titolo: 'Fai un selfie con qualcuno che conosci poco o che hai appena conosciuto alla festa', punti: 15, richiedeProva: true },
+  { id: 13, titolo: 'Fai una foto con il tuo bicchiere, calice o bevanda della serata', punti: 10, richiedeProva: true },
+  { id: 14, titolo: 'Fai un discorso per la festeggiata', punti: 20, richiedeProva: false },
+  { id: 15, titolo: 'Fai una foto in cui si vede bene la torta prima che venga tagliata', punti: 10, richiedeProva: true },
 ];
 
-
 export default function App() {
-  const [code, setCode] = useState('');
-  const [name, setName] = useState('');
-  const [participant, setParticipant] = useState(() => {
-  try {
-    const salvato = localStorage.getItem('partecipante');
-    return salvato ? JSON.parse(salvato) : null;
-  } catch {
-    return null;
-  }
-});
-  const [completed, setCompleted] = useState<number[]>([]);
-  const [points, setPoints] = useState(0);
-  const [album, setAlbum] = useState<string[]>([]);
+  const [nome, setNome] = useState('');
+  const [codice, setCodice] = useState('');
+  const [partecipante, setPartecipante] = useState(() => {
+    try {
+      const salvato = localStorage.getItem('partecipante');
+      return salvato ? JSON.parse(salvato) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [punti, setPunti] = useState(0);
+  const [completate, setCompletate] = useState([]);
+  const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  async function caricaPunti(id) {
+    const { data, error } = await supabase
+      .from('completions')
+      .select()
+      .eq('guest_id', String(id));
+
+    if (error || !data) return;
+
+    setCompletate(data.map((r) => Number(r.challenge_id)));
+    setPunti(
+      data.reduce((tot, r) => {
+        const sfida = SFIDE.find((c) => c.id === Number(r.challenge_id));
+        return tot + (sfida ? sfida.punti : 0);
+      }, 0)
+    );
+    setAlbum(data.filter((r) => r.file_url).map((r) => r.file_url));
+  }
+
   useEffect(() => {
-    if (!participant) return;
+    if (partecipante) caricaPunti(partecipante.id);
+  }, [partecipante]);
+
+  useEffect(() => {
+    if (!partecipante) return;
 
     const canale = supabase
       .channel('sfide-live')
@@ -50,8 +72,8 @@ export default function App() {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'completions' },
         (payload) => {
-          if (payload.new.guest_id === participant.id) {
-            loadProgress(participant.id);
+          if (String(payload.new.guest_id) === String(partecipante.id)) {
+            caricaPunti(partecipante.id);
           }
         }
       )
@@ -60,111 +82,93 @@ export default function App() {
     return () => {
       supabase.removeChannel(canale);
     };
-  }, [participant]);
+  }, [partecipante]);
 
   async function login() {
     setLoading(true);
 
-    const { data: party, error: partyError } = await supabase
+    const { data: festa, error } = await supabase
       .from('parties')
       .select('*')
-      .eq('access_code', code.trim())
-      .eq('is_open', true)
+      .eq('access_code', codice.trim())
+      .limit(1)
       .maybeSingle();
 
-    console.log('Codice inserito:', code.trim());
-    console.log('Risultato Supabase:', party);
-    console.log('Errore Supabase:', partyError);
-    if (!party) {
-      alert('Codice festa non valido.');
+    if (error || !festa) {
+      alert('Codice della festa non valido');
       setLoading(false);
       return;
     }
 
-    const { data: guest, error } = await supabase
-    .from('partecipanti')
-    .insert([{ nome: name, party_id: String(party.id) }])
-    .select()
-    .single();
-  
-  if (error) {
-    console.error('Errore registrazione partecipante:', error);
-    alert(error.message);
-  } else {
-    setParticipant(guest);
-    localStorage.setItem('partecipante', JSON.stringify(guest));
-    await loadProgress(guest.id);
+    const { data: esistente } = await supabase
+      .from('partecipanti')
+      .select()
+      .eq('nome', nome.trim())
+      .eq('party_id', String(festa.id))
+      .maybeSingle();
+
+    let ospite = esistente;
+
+    if (!ospite) {
+      const { data: nuovo, error: erroreNuovo } = await supabase
+        .from('partecipanti')
+        .insert([{ nome: nome.trim(), party_id: String(festa.id) }])
+        .select()
+        .single();
+
+      if (erroreNuovo) {
+        alert(erroreNuovo.message);
+        setLoading(false);
+        return;
+      }
+      ospite = nuovo;
+    }
+
+    localStorage.setItem('partecipante', JSON.stringify(ospite));
+    setPartecipante(ospite);
     setLoading(false);
   }
 
-  
-  setLoading(false);
-  
+  function esci() {
+    localStorage.removeItem('partecipante');
+    setPartecipante(null);
+    setPunti(0);
+    setCompletate([]);
+    setAlbum([]);
+    setNome('');
+    setCodice('');
   }
 
-  async function loadProgress(guestId: string) {
-    const { data } = await supabase
-      .from('completions')
-      .select('*')
-      .eq('guest_id', guestId);
-
-    if (data) {
-      setCompleted(data.map((item) => item.challenge_id));
-            setPoints(data.reduce((sum, item) => {
-        const sfida = CHALLENGES.find((c) => c.id === Number(item.challenge_id));
-        return sum + (sfida ? sfida.points : 0);
-      }, 0));
-
-    }
-  }
-
-  async function completeChallenge(
-    challenge: (typeof CHALLENGES)[number],
-    file: File | null = null
-  ) {
-    if (!participant) {
-      alert('Devi prima entrare nel gioco.');
-      return;
-    }
-    if (completed.includes(challenge.id)) return;
-
+  async function completaSfida(sfida, file) {
     setLoading(true);
-
     let fileUrl = null;
 
-    if (challenge.requiresProof) {
-      if (!file) {
-        alert('Devi caricare una foto o un video.');
+    if (file) {
+      const estensione = file.name.split('.').pop();
+      const percorso = `${partecipante.party_id}/${partecipante.id}/${crypto.randomUUID()}.${estensione}`;
+
+      const { error: erroreUpload } = await supabase.storage
+        .from('birthday-album')
+        .upload(percorso, file);
+
+      if (erroreUpload) {
+        alert('Errore nel caricamento del file: ' + erroreUpload.message);
         setLoading(false);
         return;
       }
 
-      const extension = file.name.split('.').pop();
-      const path = `${participant.party_id}/${
-        participant.id
-      }/${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage
+      const { data: url } = supabase.storage
         .from('birthday-album')
-        .upload(path, file);
+        .getPublicUrl(percorso);
 
-      if (uploadError) {
-        alert(uploadError.message);
-        setLoading(false);
-        return;
-      }
-
-      const { data } = supabase.storage
-        .from('birthday-album')
-        .getPublicUrl(path);
-
-      fileUrl = data.publicUrl;
+      fileUrl = url.publicUrl;
     }
 
     const { error } = await supabase.from('completions').insert([
       {
-        guest_id: participant.id,
-        challenge_id: challenge.id,
-        points: challenge.points,
+        guest_id: partecipante.id,
+        challenge_id: sfida.id,
+        points: sfida.punti,
         file_url: fileUrl,
       },
     ]);
@@ -172,109 +176,98 @@ export default function App() {
     if (error) {
       alert('Sfida già completata o errore: ' + error.message);
     } else {
-      setCompleted((prev) => [...prev, challenge.id]);
-      setPoints((prev) => prev + challenge.points);
-
-      if (fileUrl) {
-        setAlbum((prev) => [...prev, fileUrl]);
-      }
-
-      alert('Complimenti! Hai guadagnato ' + challenge.points + ' punti!');
+      await caricaPunti(partecipante.id);
+      alert('Complimenti! Hai guadagnato ' + sfida.punti + ' punti!');
     }
 
-   
     setLoading(false);
   }
 
-  if (participant) loadProgress(String(participant.id));
-
-  if (!participant) {
+  if (!partecipante) {
     return (
       <main className="container schermata-ingresso">
-                <h1><span className="scintilla">✨</span> The Birthday Game <span className="scintilla">✨</span></h1>
+        <h1><span className="scintilla">✨</span> The Birthday Game <span className="scintilla">✨</span></h1>
         <p className="sottotitolo">(Fanta diciottesimo)</p>
         <p>Livello 18 sbloccato, ora tocca a te!</p>
         <input
           placeholder="Il tuo nome"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
         />
-
         <input
           placeholder="Codice della festa"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
+          value={codice}
+          onChange={(e) => setCodice(e.target.value)}
         />
-
-<button onClick={login} disabled={loading || !name || !code}>
-      {loading ? 'Accesso...' : 'Entra nel gioco'}
-    </button>
-    <p className="nota-premio">Ps. I primi 3 classificati riceveranno un premio.</p>
-  </main>
-
+        <button onClick={login} disabled={loading || !nome || !codice}>
+          {loading ? 'Accesso...' : 'Entra nel gioco'}
+        </button>
+        <p className="nota-premio">Ps. I primi 3 classificati riceveranno un premio.</p>
+      </main>
     );
   }
 
   return (
     <main className="container">
-      <h1>✨ The Birthday Game ✨</h1>
-<p className="sottotitolo">(Fanta diciottesimo)</p>
-
-      <h2>Ciao, {participant.nome}!</h2>
-
-      <div className="score">⭐ I tuoi punti: {points}</div>
+      <h1><span className="scintilla">✨</span> The Birthday Game <span className="scintilla">✨</span></h1>
+      <p className="sottotitolo">(Fanta diciottesimo)</p>
+      <h2>Ciao, {partecipante.nome}!</h2>
+      <div className="punteggio">⭐ I tuoi punti: {punti}</div>
+      <button className="esci" onClick={esci}>Esci</button>
 
       <h2>Le tue sfide</h2>
-
       <div className="lista-sfide">
-        {CHALLENGES.map((challenge) => (
-          <div className={completed.includes(challenge.id) ? 'sfida completata' : 'sfida'} key={challenge.id}>
-           <h3>
-  <span className="badge">{challenge.id}</span> {challenge.title}
-</h3>
-<p className="punti">{challenge.points} punti</p>
+        {SFIDE.map((sfida) => (
+          <div className={completate.includes(sfida.id) ? 'sfida completata' : 'sfida'} key={sfida.id}>
+            <h3>{sfida.id}. {sfida.titolo}</h3>
+            <p className="punti">{sfida.punti} punti</p>
 
-            {completed.includes(challenge.id) ? (
-              <span>✅ Completata</span>
+            {completate.includes(sfida.id) ? (
+              <p>✅ Completata</p>
+            ) : sfida.richiedeProva ? (
+              <SfidaConFile sfida={sfida} loading={loading} onCompleta={completaSfida} />
             ) : (
-              <>
-                {challenge.requiresProof && (
-                  <input
-                    type="file"
-                    accept="image/*,video/*"
-                    id={`file-${challenge.id}`}
-                  />
-                )}
-
-                <button
-                  disabled={loading}
-                  onClick={() => {
-                    const fileInput = document.getElementById(
-                      `file-${challenge.id}`
-                    ) as HTMLInputElement | null;
-                    const file = challenge.requiresProof
-                      ? fileInput?.files?.[0] ?? null
-                      : null;
-                    completeChallenge(challenge, file);
-                  }}
-                >
-                  Completa sfida
-                </button>
-              </>
+              <button onClick={() => completaSfida(sfida, null)} disabled={loading}>
+                Completa sfida
+              </button>
             )}
           </div>
         ))}
       </div>
 
-      <h2>📸 I tuoi caricamenti</h2>
-
-      <div className="album">
-        {album.map((url, index) => (
-          <a key={index} href={url} target="_blank" rel="noreferrer">
-            Visualizza contenuto {index + 1}
-          </a>
-        ))}
-      </div>
+      {album.length > 0 && (
+        <>
+          <h2>L'album della festa</h2>
+          <div className="album">
+            {album.map((url, i) => (
+              <div key={i} className="ricordo">
+                {/\.(mp4|mov|webm|avi)$/i.test(url) ? (
+                  <video src={url} controls className="foto-album" />
+                ) : (
+                  <img src={url} alt="ricordo" className="foto-album" />
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </main>
+  );
+}
+
+function SfidaConFile({ sfida, loading, onCompleta }) {
+  const [file, setFile] = useState(null);
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="image/*,video/*"
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+      />
+      <button onClick={() => onCompleta(sfida, file)} disabled={loading || !file}>
+        Completa sfida
+      </button>
+    </>
   );
 }
