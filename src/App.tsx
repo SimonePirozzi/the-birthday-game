@@ -26,6 +26,9 @@ const SFIDE = [
 ];
 
 export default function App() {
+    if (window.location.pathname.includes('classifica')) {
+    return <Classifica />;
+  }
   const [nome, setNome] = useState('');
     const [codice, setCodice] = useState(
     new URLSearchParams(window.location.search).get('festa') || ''
