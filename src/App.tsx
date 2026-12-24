@@ -40,28 +40,35 @@ export default function App() {
   const [completate, setCompletate] = useState([]);
   const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
-  async function caricaPunti(id: string | number) {
+
+  // Legge le sfide dell'ospite da Supabase e ricalcola i punti.
+  // I punti li prende dall'elenco SFIDE, non dalla colonna points.
+  async function caricaPunti(id) {
     const { data, error } = await supabase
       .from('completions')
       .select()
       .eq('guest_id', Number(id));
+
+    console.log('caricaPunti', id, data, error);
 
     if (error || !data) return;
 
     setCompletate(data.map((r) => Number(r.challenge_id)));
     setPunti(
       data.reduce((tot, r) => {
-                const sfida = SFIDE.find((c) => String(c.id) === String(r.challenge_id));
+        const sfida = SFIDE.find((c) => c.id === Number(r.challenge_id));
         return tot + (sfida ? sfida.punti : 0);
       }, 0)
     );
     setAlbum(data.filter((r) => r.file_url).map((r) => r.file_url));
   }
 
+  // All'apertura, e a ogni ricaricamento della pagina.
   useEffect(() => {
     if (partecipante) caricaPunti(partecipante.id);
   }, [partecipante]);
 
+  // In tempo reale: quando arriva una sfida nuova.
   useEffect(() => {
     if (!partecipante) return;
 
@@ -70,10 +77,8 @@ export default function App() {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'completions' },
-        (payload) => {
-          if (String(payload.new.guest_id) === String(partecipante.id)) {
-            caricaPunti(partecipante.id);
-          }
+        () => {
+          caricaPunti(partecipante.id);
         }
       )
       .subscribe();
