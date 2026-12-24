@@ -27,7 +27,9 @@ const SFIDE = [
 
 export default function App() {
   const [nome, setNome] = useState('');
-  const [codice, setCodice] = useState('');
+    const [codice, setCodice] = useState(
+    new URLSearchParams(window.location.search).get('festa') || ''
+  );
   const [partecipante, setPartecipante] = useState(() => {
     try {
       const salvato = localStorage.getItem('partecipante');
