@@ -44,7 +44,7 @@ export default function App() {
     const { data, error } = await supabase
       .from('completions')
       .select()
-      .eq('guest_id', String(id));
+      .eq('guest_id', Number(id));
 
     if (error || !data) return;
 
