@@ -25,7 +25,7 @@ const SFIDE = [
   { id: 15, titolo: 'Fai una foto in cui si vede bene la torta prima che venga tagliata', punti: 10, richiedeProva: true },
 ];
 
-const PASSWORD = 'Arianna2026';
+const PASSWORD = 'A+S=25/01/25';
 
 export default function App() {
   const [nome, setNome] = useState('');
