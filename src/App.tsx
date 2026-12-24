@@ -41,8 +41,6 @@ export default function App() {
   const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Legge le sfide dell'ospite da Supabase e ricalcola i punti.
-  // I punti li prende dall'elenco SFIDE, non dalla colonna points.
   async function caricaPunti(id) {
     const { data, error } = await supabase
       .from('completions')
@@ -63,12 +61,10 @@ export default function App() {
     setAlbum(data.filter((r) => r.file_url).map((r) => r.file_url));
   }
 
-  // All'apertura, e a ogni ricaricamento della pagina.
   useEffect(() => {
     if (partecipante) caricaPunti(partecipante.id);
   }, [partecipante]);
 
-  // In tempo reale: quando arriva una sfida nuova.
   useEffect(() => {
     if (!partecipante) return;
 
@@ -77,15 +73,11 @@ export default function App() {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'completions' },
-        () => {
-          caricaPunti(partecipante.id);
-        }
+        () => { caricaPunti(partecipante.id); }
       )
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(canale);
-    };
+    return () => { supabase.removeChannel(canale); };
   }, [partecipante]);
 
   async function login() {
@@ -107,7 +99,7 @@ export default function App() {
     const { data: esistente } = await supabase
       .from('partecipanti')
       .select()
-      .eq('nome', nome.trim())
+      .ilike('nome', nome.trim())
       .eq('party_id', String(festa.id))
       .maybeSingle();
 
@@ -169,12 +161,7 @@ export default function App() {
     }
 
     const { error } = await supabase.from('completions').insert([
-      {
-        guest_id: partecipante.id,
-        challenge_id: sfida.id,
-        points: sfida.punti,
-        file_url: fileUrl,
-      },
+      { guest_id: partecipante.id, challenge_id: sfida.id, points: sfida.punti, file_url: fileUrl },
     ]);
 
     if (error) {
@@ -193,16 +180,8 @@ export default function App() {
         <h1><span className="scintilla">✨</span> The Birthday Game <span className="scintilla">✨</span></h1>
         <p className="sottotitolo">(Fanta diciottesimo)</p>
         <p>Livello 18 sbloccato, ora tocca a te!</p>
-        <input
-          placeholder="Il tuo nome"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-        <input
-          placeholder="Codice della festa"
-          value={codice}
-          onChange={(e) => setCodice(e.target.value)}
-        />
+        <input placeholder="Il tuo nome" value={nome} onChange={(e) => setNome(e.target.value)} />
+        <input placeholder="Codice della festa" value={codice} onChange={(e) => setCodice(e.target.value)} />
         <button onClick={login} disabled={loading || !nome || !codice}>
           {loading ? 'Accesso...' : 'Entra nel gioco'}
         </button>
@@ -225,15 +204,12 @@ export default function App() {
           <div className={completate.includes(sfida.id) ? 'sfida completata' : 'sfida'} key={sfida.id}>
             <h3>{sfida.id}. {sfida.titolo}</h3>
             <p className="punti">{sfida.punti} punti</p>
-
             {completate.includes(sfida.id) ? (
               <p>✅ Completata</p>
             ) : sfida.richiedeProva ? (
               <SfidaConFile sfida={sfida} loading={loading} onCompleta={completaSfida} />
             ) : (
-              <button onClick={() => completaSfida(sfida, null)} disabled={loading}>
-                Completa sfida
-              </button>
+              <button onClick={() => completaSfida(sfida, null)} disabled={loading}>Completa sfida</button>
             )}
           </div>
         ))}
@@ -245,11 +221,9 @@ export default function App() {
           <div className="album">
             {album.map((url, i) => (
               <div key={i} className="ricordo">
-                {/\.(mp4|mov|webm|avi)$/i.test(url) ? (
-                  <video src={url} controls className="foto-album" />
-                ) : (
-                  <img src={url} alt="ricordo" className="foto-album" />
-                )}
+                {/\.(mp4|mov|webm|avi)$/i.test(url)
+                  ? <video src={url} controls className="foto-album" />
+                  : <img src={url} alt="ricordo" className="foto-album" />}
               </div>
             ))}
           </div>
@@ -261,17 +235,10 @@ export default function App() {
 
 function SfidaConFile({ sfida, loading, onCompleta }) {
   const [file, setFile] = useState(null);
-
   return (
     <>
-      <input
-        type="file"
-        accept="image/*,video/*"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      />
-      <button onClick={() => onCompleta(sfida, file)} disabled={loading || !file}>
-        Completa sfida
-      </button>
+      <input type="file" accept="image/*,video/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      <button onClick={() => onCompleta(sfida, file)} disabled={loading || !file}>Completa sfida</button>
     </>
   );
 }
