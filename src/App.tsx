@@ -40,7 +40,7 @@ export default function App() {
   const [completate, setCompletate] = useState([]);
   const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
-  .eq('guest_id', String(id))
+  async function caricaPunti(id: string | number) {
     const { data, error } = await supabase
       .from('completions')
       .select()
