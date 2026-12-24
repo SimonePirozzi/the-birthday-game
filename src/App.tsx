@@ -186,7 +186,7 @@ export default function App() {
         <p className="sottotitolo">(Fanta diciottesimo)</p>
         <p>Livello 18 sbloccato, ora tocca a te!</p>
         <input placeholder="Il tuo nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-        <input placeholder="Codice della festa" value={codice} onChange={(e) => setCodice(e.target.value)} />
+                <p className="codice-pronto">🎉 Festa: Arianna18</p>
         <button onClick={login} disabled={loading || !nome || !codice}>
           {loading ? 'Accesso...' : 'Entra nel gioco'}
         </button>
