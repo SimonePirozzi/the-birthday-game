@@ -4,7 +4,7 @@ import './App.css';
 
 const supabase = createClient(
   'https://dknimqunvpbksgkdomrh.supabase.co',
-  'sb_publishable_RSMRpYEl2rUfp3V4HnCQdQ_2SErS2pg'
+  'INCOLLA_LA_TUA_CHIAVE'
 );
 
 const SFIDE = [
@@ -25,12 +25,11 @@ const SFIDE = [
   { id: 15, titolo: 'Fai una foto in cui si vede bene la torta prima che venga tagliata', punti: 10, richiedeProva: true },
 ];
 
+const PASSWORD = 'Arianna2026';
+
 export default function App() {
-    if (window.location.pathname.includes('classifica')) {
-    return <Classifica />;
-  }
   const [nome, setNome] = useState('');
-    const [codice, setCodice] = useState(
+  const [codice, setCodice] = useState(
     new URLSearchParams(window.location.search).get('festa') || ''
   );
   const [partecipante, setPartecipante] = useState(() => {
@@ -43,30 +42,22 @@ export default function App() {
   });
   const [punti, setPunti] = useState(0);
   const [completate, setCompletate] = useState([]);
-  const [album, setAlbum] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [mostraClassifica, setMostraClassifica] = useState(false);
 
-    async function caricaPunti(id) {
-    const { data, error } = await supabase
-      .from('completions')
-      .select();
-
-    console.log('caricaPunti', id, data, error);
-          console.log('totale righe', data?.length, data?.[0]);
+  async function caricaPunti(id) {
+    const { data, error } = await supabase.from('completions').select();
 
     if (error || !data) return;
 
     const mie = data.filter((r) => Number(r.guest_id) === Number(id));
-    console.log('mie righe', mie);
-
-       setCompletate(mie.map((r) => Number(r.challenge_id)));
+    setCompletate(mie.map((r) => Number(r.challenge_id)));
     setPunti(
       mie.reduce((tot, r) => {
         const sfida = SFIDE.find((c) => c.id === Number(r.challenge_id));
         return tot + (sfida ? sfida.punti : 0);
       }, 0)
     );
-        setAlbum(mie.filter((r) => r.file_url).map((r) => r.file_url));
   }
 
   useEffect(() => {
@@ -138,9 +129,9 @@ export default function App() {
     setPartecipante(null);
     setPunti(0);
     setCompletate([]);
-    setAlbum([]);
     setNome('');
     setCodice('');
+    setMostraClassifica(false);
   }
 
   async function completaSfida(sfida, file) {
@@ -176,7 +167,6 @@ export default function App() {
       alert('Sfida già completata o errore: ' + error.message);
     } else {
       await caricaPunti(partecipante.id);
-      alert('Complimenti! Hai guadagnato ' + sfida.punti + ' punti!');
     }
 
     setLoading(false);
@@ -189,13 +179,17 @@ export default function App() {
         <p className="sottotitolo">(Fanta diciottesimo)</p>
         <p>Livello 18 sbloccato, ora tocca a te!</p>
         <input placeholder="Il tuo nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-                <p className="codice-pronto">🎉 Festa: Arianna18</p>
-        <button onClick={login} disabled={loading || !nome || !codice}>
+        <p className="codice-pronto">🎉 Festa: Arianna18</p>
+        <button onClick={login} disabled={loading || !nome}>
           {loading ? 'Accesso...' : 'Entra nel gioco'}
         </button>
         <p className="nota-premio">Ps. I primi 3 classificati riceveranno un premio.</p>
       </main>
     );
+  }
+
+  if (mostraClassifica) {
+    return <Classifica onChiudi={() => setMostraClassifica(false)} />;
   }
 
   return (
@@ -205,6 +199,7 @@ export default function App() {
       <h2>Ciao, {partecipante.nome}!</h2>
       <div className="punteggio">⭐ I tuoi punti: {punti}</div>
       <button className="esci" onClick={esci}>Esci</button>
+      <button className="esci" onClick={() => setMostraClassifica(true)}>Classifica</button>
 
       <h2>Le tue sfide</h2>
       <div className="lista-sfide">
@@ -222,21 +217,64 @@ export default function App() {
           </div>
         ))}
       </div>
+    </main>
+  );
+}
 
-      {album.length > 0 && (
-        <>
-          <h2>L'album della festa</h2>
-          <div className="album">
-            {album.map((url, i) => (
-              <div key={i} className="ricordo">
-                {/\.(mp4|mov|webm|avi)$/i.test(url)
-                  ? <video src={url} controls className="foto-album" />
-                  : <img src={url} alt="ricordo" className="foto-album" />}
-              </div>
-            ))}
-          </div>
-        </>
+function Classifica({ onChiudi }) {
+  const [ok, setOk] = useState(false);
+  const [pass, setPass] = useState('');
+  const [lista, setLista] = useState(null);
+
+  useEffect(() => {
+    if (!ok) return;
+    (async () => {
+      const { data: giocatori } = await supabase.from('partecipanti').select();
+      const { data: sfide } = await supabase.from('completions').select();
+
+      const punti = {};
+      (sfide || []).forEach((r) => {
+        const s = SFIDE.find((c) => c.id === Number(r.challenge_id));
+        if (s) punti[r.guest_id] = (punti[r.guest_id] || 0) + s.punti;
+      });
+
+      setLista(
+        (giocatori || [])
+          .map((g) => ({ nome: g.nome, punti: punti[g.id] || 0 }))
+          .sort((a, b) => b.punti - a.punti)
+      );
+    })();
+  }, [ok]);
+
+  if (!ok) {
+    return (
+      <main className="container schermata-ingresso">
+        <h1>Classifica</h1>
+        <input type="password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)} />
+        <button onClick={() => (pass === PASSWORD ? setOk(true) : alert('Password sbagliata'))}>
+          Entra
+        </button>
+        <button className="esci" onClick={onChiudi}>Torna al gioco</button>
+      </main>
+    );
+  }
+
+  return (
+    <main className="container">
+      <h1>Classifica</h1>
+      {!lista ? (
+        <p>Carico...</p>
+      ) : (
+        <div className="lista-sfide">
+          {lista.map((g, i) => (
+            <div className="sfida" key={i}>
+              <h3>{i + 1}° — {g.nome}</h3>
+              <p className="punti">{g.punti} punti</p>
+            </div>
+          ))}
+        </div>
       )}
+      <button className="esci" onClick={onChiudi}>Torna al gioco</button>
     </main>
   );
 }
