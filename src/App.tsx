@@ -129,8 +129,6 @@ export default function App() {
     setPartecipante(null);
     setPunti(0);
     setCompletate([]);
-    setNome('');
-    setCodice('');
     setMostraClassifica(false);
   }
 
