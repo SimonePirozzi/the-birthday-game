@@ -47,6 +47,7 @@ export default function App() {
       .select();
 
     console.log('caricaPunti', id, data, error);
+          console.log('totale righe', data?.length, data?.[0]);
 
     if (error || !data) return;
 
