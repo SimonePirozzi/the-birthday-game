@@ -426,3 +426,8 @@ h2, h3 {
   margin-top: 12px;
   cursor: pointer;
 }
+.codice-pronto {
+  font-size: 15px;
+  color: #7ddc9a;
+  margin: 6px 0 14px;
+}
